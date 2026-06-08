@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIDC Stor — Industrial Supply Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #2a2a2a;
+    --accent: #f5a623;
+    --accent2: #e8390e;
+    --text: #f0ece4;
+    --text-muted: #7a7670;
+    --text-dim: #4a4845;
+    --white: #ffffff;
+    --radius: 4px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+  /* ─── TICKER ─── */
+  .ticker {
+    background: var(--accent);
+    color: #000;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 8px 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .ticker-inner {
+    display: inline-flex;
+    gap: 64px;
+    animation: ticker 28s linear infinite;
+  }
+  .ticker-inner span { display: inline-block; }
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 0.06em;
+    color: var(--white);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo-dot {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: inline-block;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); opacity:1; }
+    50% { transform: scale(1.4); opacity:.7; }
+  }
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-actions { display: flex; align-items: center; gap: 16px; }
+  .search-bar {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    width: 220px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .search-bar::placeholder { color: var(--text-dim); }
+  .search-bar:focus { border-color: var(--accent); }
+  .btn-cart {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: var(--radius);
+    padding: 10px 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background .2s, transform .15s;
+    position: relative;
+  }
+  .btn-cart:hover { background: #ffb84d; transform: translateY(-1px); }
+  .cart-count {
+    background: var(--accent2);
+    color: #fff;
+    border-radius: 50%;
+    width: 18px; height: 18px;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    position: absolute;
+    top: -6px; right: -6px;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    min-height: 88vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow: hidden;
+  }
+  .hero-left {
+    padding: 80px 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    z-index: 2;
+    background: linear-gradient(135deg, #0a0a0a 60%, #111111 100%);
+  }
+  .hero-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero-label::before {
+    content: '';
+    display: block;
+    width: 32px;
+    height: 2px;
+    background: var(--accent);
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(64px, 7vw, 108px);
+    line-height: 0.92;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    margin-bottom: 28px;
+  }
+  .hero-title span {
+    -webkit-text-stroke: 2px var(--accent);
+    color: transparent;
+  }
+  .hero-sub {
+    font-size: 15px;
+    color: var(--text-muted);
+    max-width: 420px;
+    line-height: 1.7;
+    margin-bottom: 40px;
+  }
+  .hero-cta {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 15px 36px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: all .2s;
+    display: inline-block;
+    text-decoration: none;
+  }
+  .btn-primary:hover { background: #ffb84d; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,166,35,0.3); }
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 15px 36px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: all .2s;
+    text-decoration: none;
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .hero-stats {
+    display: flex;
+    gap: 40px;
+    margin-top: 56px;
+    padding-top: 40px;
+    border-top: 1px solid var(--border);
+  }
+  .stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 4px;
+  }
+  .hero-right {
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hero-visual {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 60% at 60% 40%, rgba(245,166,35,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 80% 70%, rgba(232,57,14,0.08) 0%, transparent 60%);
+  }
+  .hero-grid-lines {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .hero-product-card {
+    position: relative;
+    z-index: 2;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 32px;
+    width: 320px;
+    transform: rotate(3deg);
+    box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+    animation: float 5s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: rotate(3deg) translateY(0); }
+    50% { transform: rotate(3deg) translateY(-12px); }
+  }
+  .hero-product-badge {
+    background: var(--accent2);
+    color: #fff;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 2px;
+    display: inline-block;
+    margin-bottom: 16px;
+    letter-spacing: 0.1em;
+  }
+  .hero-product-img {
+    width: 100%;
+    height: 160px;
+    background: linear-gradient(135deg, #1f1f1f, #2a2a2a);
+    border-radius: 4px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 72px;
+  }
+  .hero-product-name {
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .hero-product-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+
+  /* ─── CATEGORIES ─── */
+  .section { padding: 80px 32px; }
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 40px;
+  }
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    color: var(--white);
+  }
+  .view-all {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color .2s;
+    white-space: nowrap;
+  }
+  .view-all:hover { color: var(--accent); }
+
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+  }
+  .cat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 24px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .25s;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+  .cat-card:hover {
+    border-color: var(--accent);
+    background: var(--surface2);
+    transform: translateY(-4px);
+  }
+  .cat-icon { font-size: 36px; margin-bottom: 10px; display: block; }
+  .cat-name {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+  .cat-card:hover .cat-name { color: var(--accent); }
+
+  /* ─── FEATURED BANNER ─── */
+  .featured-banner {
+    margin: 0 32px 80px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 320px;
+  }
+  .banner-content {
+    padding: 56px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+  .banner-content::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 20%;
+    bottom: 20%;
+    width: 1px;
+    background: var(--border);
+  }
+  .banner-deal {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 12px;
+  }
+  .banner-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    margin-bottom: 12px;
+  }
+  .banner-desc {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 28px;
+    max-width: 320px;
+  }
+  .banner-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #111 0%, #1a1a1a 100%);
+    position: relative;
+    overflow: hidden;
+    font-size: 120px;
+  }
+  .banner-bg-text {
+    position: absolute;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 200px;
+    color: rgba(245,166,35,0.04);
+    letter-spacing: 0.02em;
+    user-select: none;
+  }
+
+  /* ─── PRODUCTS ─── */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+  .product-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    transition: all .25s;
+    position: relative;
+    cursor: pointer;
+  }
+  .product-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+  }
+  .product-badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 2;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 2px;
+    letter-spacing: 0.08em;
+  }
+  .badge-new { background: var(--accent); color: #000; }
+  .badge-sale { background: var(--accent2); color: #fff; }
+  .badge-hot { background: #7c3aed; color: #fff; }
+  .wishlist-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    width: 34px; height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-muted);
+    transition: all .2s;
+    opacity: 0;
+  }
+  .product-card:hover .wishlist-btn { opacity: 1; }
+  .wishlist-btn:hover { border-color: var(--accent2); color: var(--accent2); background: rgba(232,57,14,0.15); }
+  .product-img {
+    height: 200px;
+    background: linear-gradient(135deg, #141414 0%, #1e1e1e 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 64px;
+    border-bottom: 1px solid var(--border);
+    transition: background .3s;
+  }
+  .product-card:hover .product-img { background: linear-gradient(135deg, #1a1a1a 0%, #242424 100%); }
+  .product-info { padding: 16px; }
+  .product-cat {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    font-weight: 600;
+    margin-bottom: 6px;
+    font-family: 'Space Mono', monospace;
+  }
+  .product-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+  .product-sku {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+  }
+  .product-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .product-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+  .product-price-old {
+    font-size: 12px;
+    color: var(--text-dim);
+    text-decoration: line-through;
+    margin-left: 6px;
+  }
+  .add-to-cart {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+    letter-spacing: 0.04em;
+  }
+  .add-to-cart:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+  .product-rating {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .stars { color: var(--accent); font-size: 12px; }
+  .rating-count { font-size: 11px; color: var(--text-dim); }
+
+  /* ─── TRUST STRIP ─── */
+  .trust-strip {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 32px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    margin: 0 0 80px;
+  }
+  .trust-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .trust-icon {
+    font-size: 32px;
+    flex-shrink: 0;
+  }
+  .trust-title {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+  .trust-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* ─── TESTIMONIALS ─── */
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .testimonial-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 28px;
+    position: relative;
+  }
+  .testimonial-card::before {
+    content: '"';
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px;
+    color: var(--accent);
+    opacity: 0.3;
+    position: absolute;
+    top: 8px;
+    left: 20px;
+    line-height: 1;
+  }
+  .testimonial-text {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 20px;
+    padding-top: 24px;
+  }
+  .testimonial-footer { display: flex; align-items: center; gap: 12px; }
+  .testimonial-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+    color: #000;
+    flex-shrink: 0;
+  }
+  .testimonial-name { font-weight: 600; font-size: 14px; }
+  .testimonial-role { font-size: 12px; color: var(--text-muted); }
+
+  /* ─── NEWSLETTER ─── */
+  .newsletter {
+    margin: 0 32px 80px;
+    background: linear-gradient(135deg, #1a1400 0%, #0a0a0a 60%);
+    border: 1px solid rgba(245,166,35,0.2);
+    border-radius: 8px;
+    padding: 64px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .newsletter::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(245,166,35,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .newsletter-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    margin-bottom: 12px;
+  }
+  .newsletter-sub {
+    color: var(--text-muted);
+    font-size: 15px;
+    margin-bottom: 36px;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .newsletter-form {
+    display: flex;
+    gap: 12px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .newsletter-input {
+    flex: 1;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(245,166,35,0.3);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .newsletter-input:focus { border-color: var(--accent); }
+  .newsletter-input::placeholder { color: var(--text-dim); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 64px 32px 32px;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px;
+    margin-bottom: 48px;
+  }
+  .footer-brand .logo { font-size: 28px; display: inline-flex; margin-bottom: 16px; }
+  .footer-desc { font-size: 13px; color: var(--text-muted); line-height: 1.7; max-width: 280px; }
+  .footer-socials { display: flex; gap: 10px; margin-top: 20px; }
+  .social-btn {
+    width: 36px; height: 36px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all .2s;
+    text-decoration: none;
+  }
+  .social-btn:hover { border-color: var(--accent); background: rgba(245,166,35,0.1); }
+  .footer-col-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 0.06em;
+    color: var(--white);
+    margin-bottom: 20px;
+  }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 13px;
+    transition: color .2s;
+  }
+  .footer-links a:hover { color: var(--accent); }
+  .footer-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .footer-copy { font-size: 12px; color: var(--text-dim); }
+  .footer-payments { display: flex; gap: 8px; }
+  .payment-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  /* ─── CART DRAWER ─── */
+  .cart-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s;
+  }
+  .cart-overlay.open { opacity: 1; pointer-events: all; }
+  .cart-drawer {
+    position: fixed;
+    top: 0; right: 0;
+    height: 100%;
+    width: 400px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    z-index: 201;
+    transform: translateX(100%);
+    transition: transform .35s cubic-bezier(.4,0,.2,1);
+    display: flex;
+    flex-direction: column;
+  }
+  .cart-drawer.open { transform: translateX(0); }
+  .cart-header {
+    padding: 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cart-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.06em;
+  }
+  .close-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 36px; height: 36px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color .2s;
+  }
+  .close-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+  .cart-items { flex: 1; overflow-y: auto; padding: 24px; }
+  .cart-item {
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    gap: 14px;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .cart-item-img {
+    width: 56px; height: 56px;
+    background: var(--surface2);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    border: 1px solid var(--border);
+  }
+  .cart-item-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .cart-item-price { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--accent); }
+  .cart-remove { background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 16px; transition: color .2s; }
+  .cart-remove:hover { color: var(--accent2); }
+  .cart-footer {
+    padding: 24px;
+    border-top: 1px solid var(--border);
+  }
+  .cart-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .cart-total-label { font-weight: 600; font-size: 16px; }
+  .cart-total-val { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: var(--accent); }
+  .btn-checkout {
+    width: 100%;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 18px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background .2s;
+  }
+  .btn-checkout:hover { background: #ffb84d; }
+  .empty-cart {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+  }
+  .empty-cart-icon { font-size: 56px; margin-bottom: 16px; }
+  .empty-cart-text { font-size: 15px; }
+
+  /* ─── NOTIFICATION ─── */
+  .notification {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--accent);
+    color: #000;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 14px 28px;
+    border-radius: 4px;
+    z-index: 300;
+    transition: transform .4s cubic-bezier(.4,0,.2,1);
+    font-family: 'Space Mono', monospace;
+    box-shadow: 0 8px 32px rgba(245,166,35,0.4);
+    white-space: nowrap;
+  }
+  .notification.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- Ticker -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span>⚙️ FREE DELIVERY ON ORDERS ABOVE ₹5,000</span>
+    <span>🔩 MIDC APPROVED SUPPLIERS</span>
+    <span>🏭 INDUSTRIAL GRADE MATERIALS</span>
+    <span>📦 SAME-DAY DISPATCH AVAILABLE</span>
+    <span>🛡️ GST INVOICE ON ALL ORDERS</span>
+    <span>⚡ BULK ORDER DISCOUNTS UP TO 30%</span>
+    <span>⚙️ FREE DELIVERY ON ORDERS ABOVE ₹5,000</span>
+    <span>🔩 MIDC APPROVED SUPPLIERS</span>
+    <span>🏭 INDUSTRIAL GRADE MATERIALS</span>
+    <span>📦 SAME-DAY DISPATCH AVAILABLE</span>
+    <span>🛡️ GST INVOICE ON ALL ORDERS</span>
+    <span>⚡ BULK ORDER DISCOUNTS UP TO 30%</span>
+  </div>
+</div>
+
+<!-- Nav -->
+<nav>
+  <a href="#" class="logo"><span class="logo-dot"></span>MIDC STOR</a>
+  <ul class="nav-links">
+    <li><a href="#products">Products</a></li>
+    <li><a href="#categories">Categories</a></li>
+    <li><a href="#deals">Deals</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <input type="text" class="search-bar" placeholder="Search products, SKUs...">
+    <button class="btn-cart" onclick="toggleCart()">
+      🛒 CART
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-label">MIDC Industrial Supply Hub</div>
+    <h1 class="hero-title">BUILT<br>FOR <span>INDUSTRY</span></h1>
+    <p class="hero-sub">Maharashtra's premier B2B industrial supply store. Quality-certified hardware, tools, and components for MIDC zone manufacturers.</p>
+    <div class="hero-cta">
+      <a href="#products" class="btn-primary">SHOP NOW</a>
+      <a href="#categories" class="btn-outline">BROWSE CATALOG</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-val">12K+</div>
+        <div class="stat-label">Products</div>
+      </div>
+      <div>
+        <div class="stat-val">4,200+</div>
+        <div class="stat-label">Industries Served</div>
+      </div>
+      <div>
+        <div class="stat-val">98%</div>
+        <div class="stat-label">On-time Delivery</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-visual"></div>
+    <div class="hero-grid-lines"></div>
+    <div class="hero-product-card">
+      <div class="hero-product-badge">🔥 BESTSELLER</div>
+      <div class="hero-product-img">⚙️</div>
+      <div class="hero-product-name">SS Industrial Bearing Set</div>
+      <div style="font-size:12px;color:#7a7670;margin-bottom:8px;">SKU: BRG-SS-6204-2RS</div>
+      <div class="hero-product-price">₹1,240<span style="font-family:'DM Sans';font-size:13px;color:#7a7670;text-decoration:line-through;margin-left:8px;">₹1,680</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Categories -->
+<section class="section" id="categories">
+  <div class="section-header">
+    <div>
+      <div class="section-label">Browse by Department</div>
+      <div class="section-title">CATEGORIES</div>
+    </div>
+    <a href="#" class="view-all">View All Categories →</a>
+  </div>
+  <div class="categories-grid">
+    <a href="#" class="cat-card"><span class="cat-icon">⚙️</span><div class="cat-name">Bearings</div></a>
+    <a href="#" class="cat-card"><span class="cat-icon">🔧</span><div class="cat-name">Hand Tools</div></a>
+    <a href="#" class="cat-card"><span class="cat-icon">⚡</span><div class="cat-name">Electrical</div></a>
+    <a href="#" class="cat-card"><span class="cat-icon">🔩</span><div class="cat-name">Fasteners</div></a>
+    <a href="#" class="cat-card"><span class="cat-icon">🏗️</span><div class="cat-name">Structure</div></a>
+    <a href="#" class="cat-card"><span class="cat-icon">🌡️</span><div class="cat-name">Instrumentation</div></a>
+    <a href="#" class="cat-card"><span class="cat-icon">💧</span><div class="cat-name">Hydraulics</div></a>
+    <a href="#" class="cat-card"><span class="cat-icon">🔌</span><div class="cat-name">Pneumatics</div></a>
+    <a href="#" class="cat-card"><span class="cat-icon">🛡️</span><div class="cat-name">Safety PPE</div></a>
+    <a href="#" class="cat-card"><span class="cat-icon">🔬</span><div class="cat-name">Precision</div></a>
+    <a href="#" class="cat-card"><span class="cat-icon">🏭</span><div class="cat-name">Conveyor</div></a>
+    <a href="#" class="cat-card"><span class="cat-icon">🪛</span><div class="cat-name">Power Tools</div></a>
+  </div>
+</section>
+
+<!-- Featured Banner -->
+<div class="featured-banner" id="deals">
+  <div class="banner-content">
+    <div class="banner-deal">🔥 FLASH DEAL — ENDS IN 06:42:18</div>
+    <div class="banner-title">BULK DEAL:<br>30% OFF</div>
+    <div class="banner-desc">Order 50+ units of any SKU and get 30% off automatically. Perfect for MIDC zone procurement teams.</div>
+    <a href="#" class="btn-primary" style="width:fit-content">CLAIM DEAL →</a>
+  </div>
+  <div class="banner-visual">
+    <div class="banner-bg-text">30%</div>
+    🔧
+  </div>
+</div>
+
+<!-- Products -->
+<section class="section" id="products">
+  <div class="section-header">
+    <div>
+      <div class="section-label">Top Selling</div>
+      <div class="section-title">FEATURED PRODUCTS</div>
+    </div>
+    <a href="#" class="view-all">View All Products →</a>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<!-- Trust Strip -->
+<div class="trust-strip">
+  <div class="trust-item">
+    <div class="trust-icon">🚚</div>
+    <div>
+      <div class="trust-title">Free Delivery</div>
+      <div class="trust-desc">On orders above ₹5,000 across Maharashtra</div>
+    </div>
+  </div>
+  <div class="trust-item">
+    <div class="trust-icon">🛡️</div>
+    <div>
+      <div class="trust-title">Quality Certified</div>
+      <div class="trust-desc">ISO 9001 & BIS approved products only</div>
+    </div>
+  </div>
+  <div class="trust-item">
+    <div class="trust-icon">📄</div>
+    <div>
+      <div class="trust-title">GST Compliant</div>
+      <div class="trust-desc">Proper tax invoices for every order</div>
+    </div>
+  </div>
+  <div class="trust-item">
+    <div class="trust-icon">🔄</div>
+    <div>
+      <div class="trust-title">Easy Returns</div>
+      <div class="trust-desc">30-day hassle-free return policy</div>
+    </div>
+  </div>
+</div>
+
+<!-- Testimonials -->
+<section class="section">
+  <div class="section-header">
+    <div>
+      <div class="section-label">From the Industry</div>
+      <div class="section-title">WHAT THEY SAY</div>
+    </div>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testimonial-card">
+      <p class="testimonial-text">MIDC Stor has completely transformed our procurement. Same-day dispatch means we never halt our production line for lack of components.</p>
+      <div class="testimonial-footer">
+        <div class="testimonial-avatar">RS</div>
+        <div>
+          <div class="testimonial-name">Rajesh Sawant</div>
+          <div class="testimonial-role">Plant Manager, Talegaon MIDC</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <p class="testimonial-text">The quality is unmatched. We've been sourcing bearings and fasteners for 3 years and not a single rejection. Bulk pricing is excellent too.</p>
+      <div class="testimonial-footer">
+        <div class="testimonial-avatar">PM</div>
+        <div>
+          <div class="testimonial-name">Priya Mhatre</div>
+          <div class="testimonial-role">Purchase Head, Chakan Auto Parts</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <p class="testimonial-text">GST invoicing and proper documentation make our audits smooth. Highly recommend MIDC Stor for any serious manufacturer in the region.</p>
+      <div class="testimonial-footer">
+        <div class="testimonial-avatar">AK</div>
+        <div>
+          <div class="testimonial-name">Aniket Kulkarni</div>
+          <div class="testimonial-role">CFO, Pimpri Engineering Works</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Newsletter -->
+<div class="newsletter">
+  <div class="newsletter-title">GET INDUSTRIAL UPDATES</div>
+  <p class="newsletter-sub">Subscribe for new arrivals, bulk deals, and MIDC zone procurement insights.</p>
+  <div class="newsletter-form">
+    <input type="email" class="newsletter-input" placeholder="Your business email address...">
+    <button class="btn-primary" style="white-space:nowrap">SUBSCRIBE</button>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer id="about">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="logo"><span class="logo-dot"></span>MIDC STOR</a>
+      <p class="footer-desc">Maharashtra's trusted industrial supply platform. Serving MIDC zones across Pune, Nashik, Aurangabad, and Mumbai with quality-certified hardware and industrial components.</p>
+      <div class="footer-socials">
+        <a href="#" class="social-btn">📘</a>
+        <a href="#" class="social-btn">🐦</a>
+        <a href="#" class="social-btn">💼</a>
+        <a href="#" class="social-btn">📸</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Quick Links</div>
+      <ul class="footer-links">
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Products</a></li>
+        <li><a href="#">Bulk Orders</a></li>
+        <li><a href="#">Track Order</a></li>
+        <li><a href="#">Career</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Support</div>
+      <ul class="footer-links">
+        <li><a href="#">Help Center</a></li>
+        <li><a href="#">Returns & Refund</a></li>
+        <li><a href="#">Shipping Policy</a></li>
+        <li><a href="#">GST & Invoicing</a></li>
+        <li><a href="#">Contact Us</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Contact</div>
+      <ul class="footer-links">
+        <li><a href="#">📍 MIDC Chakan, Pune — 410501</a></li>
+        <li><a href="#">📞 +91 20 2745 8900</a></li>
+        <li><a href="#">✉️ orders@midcstor.in</a></li>
+        <li><a href="#">🕗 Mon–Sat, 9AM–6PM</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 MIDC Stor. All rights reserved. GSTIN: 27AAAAA0000A1Z5</div>
+    <div class="footer-payments">
+      <div class="payment-badge">UPI</div>
+      <div class="payment-badge">NEFT</div>
+      <div class="payment-badge">RTGS</div>
+      <div class="payment-badge">CREDIT</div>
+      <div class="payment-badge">COD</div>
+    </div>
+  </div>
+</footer>
+
+<!-- Cart Drawer -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <div class="cart-title">YOUR CART</div>
+    <button class="close-btn" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-total">
+      <div class="cart-total-label">Total (incl. GST)</div>
+      <div class="cart-total-val" id="cartTotal">₹0</div>
+    </div>
+    <button class="btn-checkout">PROCEED TO CHECKOUT →</button>
+  </div>
+</div>
+
+<!-- Notification -->
+<div class="notification" id="notification"></div>
+
+<script>
+const products = [
+  { id:1, name:"SS Industrial Bearing 6204-2RS", cat:"Bearings", price:1240, oldPrice:1680, icon:"⚙️", badge:"sale", sku:"BRG-SS-6204-2RS", rating:4.8, reviews:212 },
+  { id:2, name:"M12 Hex Bolt Set (Grade 8.8, 50pcs)", cat:"Fasteners", price:860, oldPrice:null, icon:"🔩", badge:"new", sku:"BOLT-M12-HX-50", rating:4.7, reviews:98 },
+  { id:3, name:"Digital Vernier Caliper 300mm", cat:"Precision", price:2150, oldPrice:2800, icon:"📏", badge:"sale", sku:"PREC-DVC-300", rating:4.9, reviews:341 },
+  { id:4, name:"Safety Helmet ISI Mark", cat:"Safety PPE", price:480, oldPrice:null, icon:"⛑️", badge:"hot", sku:"PPE-HLM-ISI", rating:4.6, reviews:176 },
+  { id:5, name:"Hydraulic Oil ISO VG 46 (20L)", cat:"Hydraulics", price:3200, oldPrice:3600, icon:"💧", badge:"sale", sku:"HYD-OIL-VG46-20L", rating:4.8, reviews:88 },
+  { id:6, name:"Angle Grinder 750W with Disc", cat:"Power Tools", price:4750, oldPrice:null, icon:"🔧", badge:"new", sku:"PT-AG-750W", rating:4.7, reviews:224 },
+  { id:7, name:"PLC Control Panel 24VDC", cat:"Electrical", price:8900, oldPrice:11000, icon:"⚡", badge:"sale", sku:"ELEC-PLC-24V", rating:4.9, reviews:57 },
+  { id:8, name:"V-Belt Set A42 (5-pack)", cat:"Conveyor", price:1150, oldPrice:null, icon:"🏭", badge:"new", sku:"CONV-VBELT-A42", rating:4.5, reviews:143 },
+];
+
+let cart = [];
+
+function renderProducts() {
+  const grid = document.getElementById('productsGrid');
+  grid.innerHTML = products.map(p => `
+    <div class="product-card" onclick="addToCart(${p.id})">
+      ${p.badge ? `<span class="product-badge badge-${p.badge}">${p.badge === 'new' ? '✦ NEW' : p.badge === 'sale' ? '▼ SALE' : '🔥 HOT'}</span>` : ''}
+      <button class="wishlist-btn" onclick="event.stopPropagation(); showNotif('Added to wishlist ♥')">♥</button>
+      <div class="product-img">${p.icon}</div>
+      <div class="product-info">
+        <div class="product-cat">${p.cat}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-sku">SKU: ${p.sku}</div>
+        <div class="product-rating">
+          <span class="stars">${'★'.repeat(Math.floor(p.rating))}${'☆'.repeat(5 - Math.floor(p.rating))}</span>
+          <span class="rating-count">(${p.reviews})</span>
+        </div>
+        <div class="product-footer">
+          <div>
+            <span class="product-price">₹${p.price.toLocaleString('en-IN')}</span>
+            ${p.oldPrice ? `<span class="product-price-old">₹${p.oldPrice.toLocaleString('en-IN')}</span>` : ''}
+          </div>
+          <button class="add-to-cart" onclick="event.stopPropagation(); addToCart(${p.id})">+ ADD</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addToCart(id) {
+  const product = products.find(p => p.id === id);
+  const existing = cart.find(c => c.id === id);
+  if (existing) { existing.qty++; }
+  else { cart.push({ ...product, qty: 1 }); }
+  updateCart();
+  showNotif(`${product.icon} Added to cart!`);
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(c => c.id !== id);
+  updateCart();
+}
+
+function updateCart() {
+  const count = cart.reduce((s, c) => s + c.qty, 0);
+  document.getElementById('cartCount').textContent = count;
+  renderCart();
+}
+
+function renderCart() {
+  const container = document.getElementById('cartItems');
+  const footer = document.getElementById('cartFooter');
+  if (cart.length === 0) {
+    container.innerHTML = `<div class="empty-cart"><div class="empty-cart-icon">🛒</div><div class="empty-cart-text">Your cart is empty.<br>Start adding industrial products!</div></div>`;
+    footer.style.display = 'none';
+  } else {
+    container.innerHTML = cart.map(c => `
+      <div class="cart-item">
+        <div class="cart-item-img">${c.icon}</div>
+        <div>
+          <div class="cart-item-name">${c.name}</div>
+          <div style="font-size:11px;color:#7a7670;margin-bottom:4px;">SKU: ${c.sku}</div>
+          <div class="cart-item-price">₹${(c.price * c.qty).toLocaleString('en-IN')} <span style="font-family:'DM Sans';font-size:12px;color:#7a7670;">× ${c.qty}</span></div>
+        </div>
+        <button class="cart-remove" onclick="removeFromCart(${c.id})">✕</button>
+      </div>
+    `).join('');
+    const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+    document.getElementById('cartTotal').textContent = `₹${total.toLocaleString('en-IN')}`;
+    footer.style.display = 'block';
+  }
+}
+
+function toggleCart() {
+  const overlay = document.getElementById('cartOverlay');
+  const drawer = document.getElementById('cartDrawer');
+  overlay.classList.toggle('open');
+  drawer.classList.toggle('open');
+}
+
+let notifTimer;
+function showNotif(msg) {
+  const el = document.getElementById('notification');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(notifTimer);
+  notifTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+renderProducts();
+renderCart();
+
+// Countdown timer
+(function() {
+  let seconds = 6 * 3600 + 42 * 60 + 18;
+  const el = document.querySelector('.banner-deal');
+  if (!el) return;
+  setInterval(() => {
+    if (seconds <= 0) return;
+    seconds--;
+    const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+    const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+    const s = String(seconds % 60).padStart(2, '0');
+    el.textContent = `🔥 FLASH DEAL — ENDS IN ${h}:${m}:${s}`;
+  }, 1000);
+})();
+</script>
+</body>
+</html>
